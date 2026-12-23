@@ -1,0 +1,26 @@
+{
+"name": "Catatan Ainun Nisa ❤️",
+"short_name": "Ainun Nisa",
+"description": "Aplikasi pencatatan keuangan pribadi lokal untuk Boo.",
+"id": "./",
+"start_url": "./",
+"scope": "./",
+"display": "standalone",
+"orientation": "portrait",
+"background_color": "#DCE5EE",
+"theme_color": "#536F8D",
+"icons": [
+{
+"src": "./icon.svg",
+"sizes": "any",
+"type": "image/svg+xml",
+"purpose": "any"
+},
+{
+"src": "./icon.svg",
+"sizes": "any",
+"type": "image/svg+xml",
+"purpose": "maskable"
+}
+]
+}
