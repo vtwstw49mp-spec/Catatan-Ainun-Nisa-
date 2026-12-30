@@ -8,7 +8,7 @@
   <!-- Meta khusus PWA & Home Screen iPhone -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Ainun Nisa" />
   <meta id="meta-theme-color" name="theme-color" content="#DCE5EE" />
 
@@ -84,9 +84,24 @@
 
     body {
       background-image:
-        radial-gradient(120% 80% at 15% 0%, var(--bg-grad-1) 0%, rgba(255,255,255,0) 58%),
+        radial-gradient(120% 76% at 15% 12%, var(--bg-grad-1) 0%, rgba(255,255,255,0) 58%),
         radial-gradient(100% 70% at 90% 100%, var(--bg-grad-2) 0%, rgba(255,255,255,0) 58%);
       background-attachment: fixed;
+    }
+
+    /* Strip solid penuh di tepi atas untuk mematikan blur Liquid Glass iOS 26 */
+    .ios-top-guard {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: max(var(--safe-top), 14px);
+      background-color: var(--bg-base);
+      z-index: 80;
+      pointer-events: none;
+    }
+    body.ios-blur-guard .ios-top-guard {
+      display: none;
     }
 
     body.wp-dots {
@@ -142,10 +157,14 @@
       min-height: 100vh;
       margin: 0 auto;
       padding:
-        calc(var(--safe-top) + 12px)
+        calc(max(var(--safe-top), 14px) + 12px)
         calc(var(--safe-right) + 16px)
         calc(var(--safe-bottom) + 106px)
         calc(var(--safe-left) + 16px);
+    }
+    /* Fallback otomatis bila ikon lama masih pakai black-translucent di iOS 26 */
+    body.ios-blur-guard #app-shell {
+      padding-top: calc(var(--safe-top) + 38px);
     }
 
     .hidden { display: none !important; }
@@ -173,18 +192,101 @@
     .text-center { text-align: center; }
 
     /* ============================================================
-       3. DYNAMIC NOTCH ISLAND (Presisi Poni iPhone 13: 164×34px)
-       Animasi super lembut & durasi 10 detik
+       3. DYNAMIC ISLAND PILL (Jernih Anti-Blur iOS 26 · 10 Detik)
        ============================================================ */
     .notch-island-wrap {
       position: fixed;
-      top: 0;
+      top: max(calc(var(--safe-top) + 8px), 8px);
       left: 0;
       right: 0;
       z-index: 200;
       display: flex;
       justify-content: center;
       pointer-events: none;
+    }
+    /* Dorong turun melewati area blur bila ikon lama masih black-translucent */
+    body.ios-blur-guard .notch-island-wrap {
+      top: calc(var(--safe-top) + 34px);
+    }
+
+    .notch-island {
+      pointer-events: none;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 136px;
+      height: 34px;
+      background: #0A0F16;
+      color: #F5F8FB;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 0 0 rgba(8, 12, 20, 0);
+      opacity: 0;
+      transform: translateY(-10px) scale(0.86);
+      overflow: hidden;
+      cursor: pointer;
+      touch-action: pan-y;
+      will-change: width, height, opacity, border-radius, transform;
+      transition:
+        width 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+        height 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+        border-radius 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.68s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.22s ease,
+        box-shadow 0.64s ease,
+        border-color 0.45s ease;
+    }
+
+    .notch-island.open {
+      pointer-events: auto;
+      width: var(--notch-open-w, min(calc(100% - 20px), 404px));
+      border-radius: 28px;
+      border-color: rgba(255, 255, 255, 0.14);
+      box-shadow: 0 18px 42px rgba(8, 12, 20, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .notch-island.closing {
+      pointer-events: none;
+      width: 136px;
+      border-radius: 999px;
+      border-color: rgba(255, 255, 255, 0);
+      box-shadow: 0 0 0 rgba(8, 12, 20, 0);
+      opacity: 0;
+      transform: translateY(-8px) scale(0.88);
+      transition:
+        width 0.64s cubic-bezier(0.4, 0, 0.2, 1) 0.08s,
+        height 0.64s cubic-bezier(0.4, 0, 0.2, 1) 0.08s,
+        border-radius 0.64s cubic-bezier(0.4, 0, 0.2, 1) 0.08s,
+        transform 0.56s cubic-bezier(0.4, 0, 0.2, 1) 0.08s,
+        opacity 0.26s ease 0.44s,
+        box-shadow 0.48s ease,
+        border-color 0.34s ease;
+    }
+
+    .notch-island.open.type-warning {
+      border-color: rgba(245, 158, 11, 0.52);
+      box-shadow: 0 18px 42px rgba(120, 53, 15, 0.28), inset 0 1px 0 rgba(251, 191, 36, 0.22);
+    }
+    .notch-island.open.type-danger {
+      border-color: rgba(244, 63, 94, 0.56);
+      box-shadow: 0 18px 42px rgba(136, 19, 55, 0.32), inset 0 1px 0 rgba(251, 113, 133, 0.22);
+    }
+    .notch-island.open.type-income { border-color: rgba(52, 211, 153, 0.42); }
+    .notch-island.open.type-transfer { border-color: rgba(96, 165, 250, 0.42); }
+    .notch-island.open.type-savings { border-color: rgba(196, 181, 253, 0.48); }
+
+    .notch-inner {
+      width: var(--notch-open-w, min(calc(100vw - 20px), 404px));
+      padding: 13px 16px 15px;
+      flex-shrink: 0;
+      opacity: 0;
+      transform: translateY(-4px) scale(0.97);
+      transition:
+        opacity 0.44s ease 0.18s,
+        transform 0.54s cubic-bezier(0.22, 1, 0.36, 1) 0.16s;
     }
 
     .notch-island {
@@ -1193,10 +1295,169 @@
       line-height: 1.5;
     }
     .empty-emoji { font-size: 28px; margin-bottom: 6px; }
+
+    /* ============================================================
+       5. PEMILIH BULAN, TAHUN & KALENDER TANGGAL (CLEAN iOS)
+       ============================================================ */
+    .period-pill-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px;
+      border-radius: 14px;
+      background: rgba(83, 111, 141, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      flex-shrink: 0;
+    }
+
+    .period-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 30px;
+      padding: 0 9px;
+      border-radius: 11px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      background: rgba(255, 255, 255, 0.88);
+      box-shadow: 0 2px 6px rgba(42, 61, 82, 0.08);
+      white-space: nowrap;
+    }
+    .period-chip.active {
+      background: var(--primary);
+      color: #FFFFFF;
+      box-shadow: 0 4px 10px rgba(61, 85, 112, 0.22);
+    }
+    .period-caret { font-size: 9.5px; opacity: 0.72; line-height: 1; }
+
+    .active-date-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 14px;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .period-nav-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      background: rgba(83, 111, 141, 0.08);
+      transition: background 0.18s ease;
+    }
+    .period-nav-btn:active { background: rgba(83, 111, 141, 0.16); }
+
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin-bottom: 6px;
+    }
+    .cal-weekday {
+      text-align: center;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--text-3);
+      padding: 4px 0;
+    }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+    .cal-empty { height: 42px; }
+    .cal-cell {
+      height: 42px;
+      border-radius: 13px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-1);
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid transparent;
+    }
+    .cal-cell.today {
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+    .cal-cell.selected {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-color: transparent;
+      box-shadow: 0 5px 12px rgba(61, 85, 112, 0.24);
+    }
+    .cal-dot-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      height: 5px;
+    }
+    .cal-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--text-3);
+    }
+    .cal-dot.inc { background: #1F8A5F; }
+    .cal-dot.exp { background: #C95B6E; }
+    .cal-dot.trf { background: #3E78B2; }
+    .cal-cell.selected .cal-dot { background: rgba(255, 255, 255, 0.9); }
+
+    .month-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .month-cell {
+      position: relative;
+      height: 48px;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-1);
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(83, 111, 141, 0.12);
+    }
+    .month-cell.current {
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+    .month-cell.selected {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-color: transparent;
+      box-shadow: 0 6px 14px rgba(61, 85, 112, 0.22);
+    }
   </style>
 </head>
 <body>
-  <!-- Layer Dynamic Notch Island -->
+  <!-- Bar solid statis untuk mematikan efek blur tepi atas iOS 26 -->
+  <div id="ios-top-guard" class="ios-top-guard" aria-hidden="true"></div>
+
+  <!-- Layer Dynamic Island -->
   <div id="notch-root" class="notch-island-wrap"></div>
 
   <!-- Container Utama Aplikasi -->
@@ -1230,7 +1491,7 @@
        ============================================================ */
     const STORAGE_KEY = 'ainun_nisa_ledger_v2';
     const SUBTITLE_LAST_KEY = 'ainun_nisa_last_subtitle';
-    const APP_VERSION = 'AN.1.1';
+    const APP_VERSION = 'AN.1.2';
     const STORAGE_QUOTA_ESTIMATE = 5 * 1024 * 1024;
     const NOTCH_DEFAULT_DURATION = 10000; // 10 detik tenang & terbaca penuh
     const SUBTITLE_ROTATE_MS = 60000;     // 1 menit sekali berganti otomatis
@@ -1460,6 +1721,43 @@
       const [y, m] = monthStr.split('-').map(Number);
       const d = new Date(y, m - 1 + delta, 1);
       return getLocalMonthStr(d);
+    }
+
+    function shiftDate(dateStr, delta) {
+      const d = parseDateSafe(dateStr);
+      d.setDate(d.getDate() + delta);
+      return getLocalDateStr(d);
+    }
+
+    function formatDayShort(dateStr) {
+      const d = parseDateSafe(dateStr);
+      return `${d.getDate()} ${MONTH_SHORT[d.getMonth()]}`;
+    }
+
+    function formatDateFullShort(dateStr) {
+      const d = parseDateSafe(dateStr);
+      return `${DAY_NAMES[d.getDay()]}, ${d.getDate()} ${MONTH_SHORT[d.getMonth()]} ${d.getFullYear()}`;
+    }
+
+    function measureSafeAreaTop() {
+      try {
+        const probe = document.createElement('div');
+        probe.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:env(safe-area-inset-top, 0px);visibility:hidden;pointer-events:none;';
+        document.body.appendChild(probe);
+        const h = probe.getBoundingClientRect().height || 0;
+        document.body.removeChild(probe);
+        return h;
+      } catch (err) {
+        return 0;
+      }
+    }
+
+    function updateIosBlurGuard() {
+      const isStandalone = Boolean(window.navigator.standalone) ||
+        (typeof window.matchMedia === 'function' && window.matchMedia('(display-mode: standalone)').matches);
+      const safeTop = measureSafeAreaTop();
+      // Aktif hanya jika ikon lama masih terpasang dengan black-translucent (safeTop >= 30px)
+      document.body.classList.toggle('ios-blur-guard', isStandalone && safeTop >= 30);
     }
 
     function formatNumberDots(num) {
@@ -1922,9 +2220,13 @@
       activityFilter: 'all',
       activitySearch: '',
       activityMonth: getLocalMonthStr(),
+      activityDate: '',
       reportsMode: 'monthly',
+      reportsDate: getLocalDateStr(),
       reportsMonth: getLocalMonthStr(),
       reportsYear: new Date().getFullYear(),
+      pickerMonth: getLocalMonthStr(),
+      pickerYear: new Date().getFullYear(),
       infoExpanded: false,
       currentSubtitle: '',
       lastSubtitleSlot: '',
@@ -1992,6 +2294,38 @@
         else if (tx.type === 'expense') expense += Number(tx.amount) || 0;
       }
       return { income, expense, net: income - expense };
+    }
+
+    function getDayTotals(dateStr) {
+      let income = 0;
+      let expense = 0;
+      for (const tx of state.transactions) {
+        if (tx.date !== dateStr) continue;
+        if (tx.type === 'income') income += Number(tx.amount) || 0;
+        else if (tx.type === 'expense') expense += Number(tx.amount) || 0;
+      }
+      return { income, expense, net: income - expense };
+    }
+
+    function getMonthTxDayMarkers(monthStr) {
+      const map = {};
+      for (const tx of state.transactions) {
+        if (!tx.date || !tx.date.startsWith(monthStr)) continue;
+        if (!map[tx.date]) map[tx.date] = { inc: false, exp: false, trf: false };
+        if (tx.type === 'income') map[tx.date].inc = true;
+        else if (tx.type === 'expense') map[tx.date].exp = true;
+        else map[tx.date].trf = true;
+      }
+      return map;
+    }
+
+    function getYearTxMonthMarkers(year) {
+      const set = new Set();
+      const prefix = `${year}-`;
+      for (const tx of state.transactions) {
+        if (tx.date && tx.date.startsWith(prefix)) set.add(tx.date.slice(0, 7));
+      }
+      return set;
     }
 
     function getDailyTotalExpense(dateStr) {
@@ -2112,6 +2446,32 @@
         headline = `Pengeluaran stabil sama persis dengan bulan sebelumnya ✨`;
       }
       return { prevStr, cur, prev, expDiff, incDiff, expPct, incPct, headline, mood };
+    }
+
+    function getDayComparison(dateStr) {
+      const prevStr = shiftDate(dateStr, -1);
+      const cur = getDayTotals(dateStr);
+      const prev = getDayTotals(prevStr);
+      const expDiff = cur.expense - prev.expense;
+      const expPct = prev.expense > 0 ? Math.round((expDiff / prev.expense) * 100) : null;
+      const prevLabel = prevStr === shiftDate(getLocalDateStr(), -1) ? 'kemarin' : formatDayShort(prevStr);
+
+      let headline = `Belum ada pengeluaran di hari ini maupun ${prevLabel} ✨`;
+      let mood = 'neutral';
+      if (prev.expense === 0 && cur.expense === 0) {
+        headline = `Masih bersih dari pengeluaran dibandingkan ${prevLabel} ✨`;
+      } else if (prev.expense === 0 && cur.expense > 0) {
+        headline = `Pengeluaran ${prevLabel} masih Rp 0, jadi hari ini jadi patokan awalmu ya 💙`;
+      } else if (expDiff < 0) {
+        headline = `Lebih hemat ${Math.abs(expPct)}% dibanding ${prevLabel} 🌱`;
+        mood = 'income';
+      } else if (expDiff > 0) {
+        headline = `Pengeluaran naik ${expPct}% dibanding ${prevLabel} — santai, tetap terpantau 💙`;
+        mood = 'warning';
+      } else {
+        headline = `Pengeluaran sama persis dengan ${prevLabel} ✨`;
+      }
+      return { prevStr, prevLabel, cur, prev, expDiff, expPct, headline, mood };
     }
 
     function findNewlyAchievedTarget(prevSavings, nextSavings) {
@@ -2583,17 +2943,23 @@
       const pctMain = (mainTarget && mainTarget.amount > 0)
         ? Math.min(100, Math.round((balances.savingsBalance / mainTarget.amount) * 100))
         : 0;
+      const monthLabel = `${MONTH_SHORT[parseInt(ui.activityMonth.slice(5, 7), 10) - 1]} ${ui.activityMonth.slice(2, 4)}`;
 
       return `
         <header class="flex items-center justify-between gap-2">
-          <div>
+          <div class="min-w-0">
             <h1 class="app-title" style="font-size:20px;">Activity</h1>
-            <p class="card-sub">Kantong harian, tabungan &amp; semua catatan</p>
+            <p class="card-sub truncate">Kantong &amp; semua catatan</p>
           </div>
-          <div class="flex items-center gap-1">
-            <button class="pill-btn" onclick="shiftActivityMonth(-1)" aria-label="Bulan lalu">‹</button>
-            <span style="font-size:12px;font-weight:800;color:var(--primary-dark);min-width:64px;text-align:center;">${escapeHtml(MONTH_SHORT[parseInt(ui.activityMonth.slice(5, 7), 10) - 1] + ' ' + ui.activityMonth.slice(2, 4))}</span>
-            <button class="pill-btn" onclick="shiftActivityMonth(1)" aria-label="Bulan depan">›</button>
+          <div class="period-pill-group">
+            <button class="period-chip" onclick="openMonthYearPicker('activity')" aria-label="Pilih bulan dan tahun">
+              <span>${escapeHtml(monthLabel)}</span>
+              <span class="period-caret">▾</span>
+            </button>
+            <button class="period-chip ${ui.activityDate ? 'active' : ''}" onclick="openCalendarPicker('activity')" aria-label="Pilih tanggal">
+              <svg width="12.5" height="12.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="4"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <span>${ui.activityDate ? escapeHtml(formatDayShort(ui.activityDate)) : 'Tgl'}</span>
+            </button>
           </div>
         </header>
 
@@ -2669,6 +3035,13 @@
           ].map(f => `<button class="filter-chip ${ui.activityFilter === f.id ? 'active' : ''}" onclick="setActivityFilter('${f.id}')">${f.label}</button>`).join('')}
         </div>
 
+        ${ui.activityDate ? `
+          <div class="active-date-bar mt-3">
+            <span class="truncate">📅 ${escapeHtml(formatDateGroup(ui.activityDate))}</span>
+            <button class="pill-btn" style="padding:4px 10px;font-size:11px;background:rgba(255,255,255,0.85);" onclick="clearActivityDateFilter()">Lihat Sebulan</button>
+          </div>
+        ` : ''}
+
         <div id="activity-list-container" class="mt-3">
           ${renderActivityListHtml()}
         </div>
@@ -2678,7 +3051,11 @@
     function renderActivityListHtml() {
       const q = ui.activitySearch.trim().toLowerCase();
       const filtered = state.transactions.filter(tx => {
-        if (ui.activityMonth && (!tx.date || !tx.date.startsWith(ui.activityMonth))) return false;
+        if (ui.activityDate) {
+          if (tx.date !== ui.activityDate) return false;
+        } else if (ui.activityMonth && (!tx.date || !tx.date.startsWith(ui.activityMonth))) {
+          return false;
+        }
         if (ui.activityFilter !== 'all' && tx.type !== ui.activityFilter) return false;
         if (q) {
           const cat = getCategoryById(tx.categoryId);
@@ -2694,8 +3071,9 @@
         return `
           <div class="card empty-state">
             <div class="empty-emoji">🔍</div>
-            Tidak ada catatan untuk filter ini.<br/>
-            <span style="font-size:11.5px;color:var(--text-3);">Coba ganti bulan atau ketuk tombol <strong>+</strong> untuk menambah catatan baru.</span>
+            ${ui.activityDate
+              ? `Belum ada catatan pada <strong>${escapeHtml(formatDateShort(ui.activityDate))}</strong>.<br/><button class="pill-btn mt-2" onclick="clearActivityDateFilter()">Tampilkan Sebulan Penuh</button>`
+              : `Tidak ada catatan untuk filter ini.<br/><span style="font-size:11.5px;color:var(--text-3);">Coba ganti bulan, tanggal, atau ketuk tombol <strong>+</strong> untuk menambah catatan.</span>`}
           </div>
         `;
       }
@@ -2717,55 +3095,104 @@
     }
 
     function renderReportsView() {
-      const isMonthly = ui.reportsMode === 'monthly';
-      const totals = isMonthly ? getMonthTotals(ui.reportsMonth) : getYearTotals(ui.reportsYear);
-      const breakdownPrefix = isMonthly ? ui.reportsMonth : `${ui.reportsYear}-`;
+      const mode = ui.reportsMode;
+      const isDaily = mode === 'daily';
+      const isMonthly = mode === 'monthly';
+      const totals = isDaily
+        ? getDayTotals(ui.reportsDate)
+        : isMonthly
+          ? getMonthTotals(ui.reportsMonth)
+          : getYearTotals(ui.reportsYear);
+      const breakdownPrefix = isDaily
+        ? ui.reportsDate
+        : isMonthly
+          ? ui.reportsMonth
+          : `${ui.reportsYear}-`;
       const expBd = getCategoryBreakdown(breakdownPrefix, 'expense');
       const incBd = getCategoryBreakdown(breakdownPrefix, 'income');
-      const cmp = isMonthly ? getMonthComparison(ui.reportsMonth) : null;
+      const cmpMonth = isMonthly ? getMonthComparison(ui.reportsMonth) : null;
+      const cmpDay = isDaily ? getDayComparison(ui.reportsDate) : null;
       const b = state.settings.budget || { daily: 0, monthly: 0 };
       const curMonthExp = getMonthTotals(getLocalMonthStr()).expense;
-      const curDayExp = getDailyTotalExpense(getLocalDateStr());
+      const selectedDayExp = getDailyTotalExpense(isDaily ? ui.reportsDate : getLocalDateStr());
+      const dailyTxList = isDaily
+        ? state.transactions.filter(tx => tx.date === ui.reportsDate).sort((a, b2) => (b2.time || '').localeCompare(a.time || ''))
+        : [];
+
+      const navLabel = isDaily
+        ? formatDateFullShort(ui.reportsDate)
+        : isMonthly
+          ? formatMonthYear(ui.reportsMonth)
+          : `Tahun ${ui.reportsYear}`;
+      const navClick = isDaily
+        ? `openCalendarPicker('reports')`
+        : isMonthly
+          ? `openMonthYearPicker('reports')`
+          : `openYearPicker()`;
 
       return `
-        <header class="flex items-center justify-between gap-2">
-          <div>
-            <h1 class="app-title" style="font-size:20px;">Reports</h1>
-            <p class="card-sub">Ringkasan keuangan yang mudah dibaca</p>
-          </div>
-          <div class="segmented">
-            <button class="seg-btn ${isMonthly ? 'active' : ''}" onclick="setReportsMode('monthly')">Bulanan</button>
-            <button class="seg-btn ${!isMonthly ? 'active' : ''}" onclick="setReportsMode('yearly')">Tahunan</button>
-          </div>
+        <header>
+          <h1 class="app-title" style="font-size:20px;">Reports</h1>
+          <p class="card-sub">Ringkasan harian, bulanan &amp; tahunan yang mudah dibaca</p>
         </header>
 
-        <div class="card mt-4" style="padding:12px 14px;">
-          <div class="flex items-center justify-between">
-            <button class="pill-btn" onclick="shiftReportsPeriod(-1)">‹</button>
-            <div style="font-size:14px;font-weight:800;color:var(--primary-dark);">
-              ${escapeHtml(isMonthly ? formatMonthYear(ui.reportsMonth) : `Tahun ${ui.reportsYear}`)}
-            </div>
-            <button class="pill-btn" onclick="shiftReportsPeriod(1)">›</button>
+        <div class="segmented mt-3" style="width:100%;display:grid;grid-template-columns:repeat(3,1fr);">
+          <button class="seg-btn ${isDaily ? 'active' : ''}" onclick="setReportsMode('daily')">Harian</button>
+          <button class="seg-btn ${isMonthly ? 'active' : ''}" onclick="setReportsMode('monthly')">Bulanan</button>
+          <button class="seg-btn ${(!isDaily && !isMonthly) ? 'active' : ''}" onclick="setReportsMode('yearly')">Tahunan</button>
+        </div>
+
+        <div class="card mt-3" style="padding:10px 12px;">
+          <div class="flex items-center justify-between gap-2">
+            <button class="pill-btn" onclick="shiftReportsPeriod(-1)" aria-label="Periode sebelumnya">‹</button>
+            <button class="period-nav-btn truncate" onclick="${navClick}">
+              ${isDaily ? `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><rect x="3" y="4" width="18" height="18" rx="4"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>` : ''}
+              <span class="truncate">${escapeHtml(navLabel)}</span>
+              <span class="period-caret">▾</span>
+            </button>
+            <button class="pill-btn" onclick="shiftReportsPeriod(1)" aria-label="Periode berikutnya">›</button>
           </div>
         </div>
 
-        ${isMonthly && cmp ? `
+        ${isDaily && cmpDay ? `
           <section class="card mt-3" style="background:linear-gradient(135deg, rgba(246,249,253,0.92), rgba(232,240,248,0.88));">
             <div class="flex items-center justify-between gap-2 mb-2">
-              <div style="font-size:13px;font-weight:800;color:var(--primary-dark);">Perbandingan vs ${escapeHtml(MONTH_NAMES[parseInt(cmp.prevStr.slice(5, 7), 10) - 1])}</div>
-              <span class="badge-chip ${cmp.mood === 'income' ? 'income' : cmp.mood === 'warning' ? 'warning' : 'neutral'}">
-                ${cmp.expPct === null ? 'Awal' : (cmp.expPct > 0 ? `+${cmp.expPct}%` : `${cmp.expPct}%`)}
+              <div style="font-size:13px;font-weight:800;color:var(--primary-dark);">Perbandingan vs ${escapeHtml(cmpDay.prevLabel === 'kemarin' ? 'Kemarin' : formatDayShort(cmpDay.prevStr))}</div>
+              <span class="badge-chip ${cmpDay.mood === 'income' ? 'income' : cmpDay.mood === 'warning' ? 'warning' : 'neutral'}">
+                ${cmpDay.expPct === null ? 'Awal' : (cmpDay.expPct > 0 ? `+${cmpDay.expPct}%` : `${cmpDay.expPct}%`)}
               </span>
             </div>
-            <p style="font-size:12.5px;color:var(--text-1);line-height:1.45;margin:0;font-weight:600;">${escapeHtml(cmp.headline)}</p>
+            <p style="font-size:12.5px;color:var(--text-1);line-height:1.45;margin:0;font-weight:600;">${escapeHtml(cmpDay.headline)}</p>
+            <div class="hero-subgrid" style="margin-top:10px;">
+              <div style="background:rgba(255,255,255,0.72);border-radius:14px;padding:10px;">
+                <div style="font-size:10.5px;color:var(--text-2);font-weight:700;">Pemasukan ${escapeHtml(cmpDay.prevLabel === 'kemarin' ? 'Kemarin' : formatDayShort(cmpDay.prevStr))}</div>
+                <div class="tabular" style="font-size:13px;font-weight:800;color:var(--income);margin-top:3px;">${escapeHtml(formatRupiah(cmpDay.prev.income))}</div>
+              </div>
+              <div style="background:rgba(255,255,255,0.72);border-radius:14px;padding:10px;">
+                <div style="font-size:10.5px;color:var(--text-2);font-weight:700;">Pengeluaran ${escapeHtml(cmpDay.prevLabel === 'kemarin' ? 'Kemarin' : formatDayShort(cmpDay.prevStr))}</div>
+                <div class="tabular" style="font-size:13px;font-weight:800;color:var(--expense);margin-top:3px;">${escapeHtml(formatRupiah(cmpDay.prev.expense))}</div>
+              </div>
+            </div>
+          </section>
+        ` : ''}
+
+        ${isMonthly && cmpMonth ? `
+          <section class="card mt-3" style="background:linear-gradient(135deg, rgba(246,249,253,0.92), rgba(232,240,248,0.88));">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div style="font-size:13px;font-weight:800;color:var(--primary-dark);">Perbandingan vs ${escapeHtml(MONTH_NAMES[parseInt(cmpMonth.prevStr.slice(5, 7), 10) - 1])}</div>
+              <span class="badge-chip ${cmpMonth.mood === 'income' ? 'income' : cmpMonth.mood === 'warning' ? 'warning' : 'neutral'}">
+                ${cmpMonth.expPct === null ? 'Awal' : (cmpMonth.expPct > 0 ? `+${cmpMonth.expPct}%` : `${cmpMonth.expPct}%`)}
+              </span>
+            </div>
+            <p style="font-size:12.5px;color:var(--text-1);line-height:1.45;margin:0;font-weight:600;">${escapeHtml(cmpMonth.headline)}</p>
             <div class="hero-subgrid" style="margin-top:10px;">
               <div style="background:rgba(255,255,255,0.72);border-radius:14px;padding:10px;">
                 <div style="font-size:10.5px;color:var(--text-2);font-weight:700;">Pemasukan Bulan Lalu</div>
-                <div class="tabular" style="font-size:13px;font-weight:800;color:var(--income);margin-top:3px;">${escapeHtml(formatRupiah(cmp.prev.income))}</div>
+                <div class="tabular" style="font-size:13px;font-weight:800;color:var(--income);margin-top:3px;">${escapeHtml(formatRupiah(cmpMonth.prev.income))}</div>
               </div>
               <div style="background:rgba(255,255,255,0.72);border-radius:14px;padding:10px;">
                 <div style="font-size:10.5px;color:var(--text-2);font-weight:700;">Pengeluaran Bulan Lalu</div>
-                <div class="tabular" style="font-size:13px;font-weight:800;color:var(--expense);margin-top:3px;">${escapeHtml(formatRupiah(cmp.prev.expense))}</div>
+                <div class="tabular" style="font-size:13px;font-weight:800;color:var(--expense);margin-top:3px;">${escapeHtml(formatRupiah(cmpMonth.prev.expense))}</div>
               </div>
             </div>
           </section>
@@ -2786,7 +3213,7 @@
           </div>
         </div>
 
-        ${!isMonthly ? `
+        ${(!isDaily && !isMonthly) ? `
           <section class="card mt-4">
             <h2 class="card-title">Tren 12 Bulan (${ui.reportsYear})</h2>
             <div class="chart-box" style="overflow-x:auto;">
@@ -2797,26 +3224,26 @@
           </section>
         ` : ''}
 
-        ${(b.daily > 0 || b.monthly > 0) ? `
+        ${(b.daily > 0 || (!isDaily && b.monthly > 0)) ? `
           <section class="card mt-4">
             <div class="flex items-center justify-between mb-2">
               <h2 class="card-title">Pantauan Batas</h2>
               <button class="pill-btn" onclick="openBudgetModal()">Atur</button>
             </div>
             ${b.daily > 0 ? (() => {
-              const p = Math.min(100, Math.round((curDayExp / b.daily) * 100));
+              const p = Math.min(100, Math.round((selectedDayExp / b.daily) * 100));
               const cls = p >= 100 ? 'danger' : p >= 80 ? 'warning' : 'income';
               return `
-                <div class="mb-3">
+                <div class="${(!isDaily && b.monthly > 0) ? 'mb-3' : ''}">
                   <div class="flex items-center justify-between" style="font-size:12px;font-weight:700;margin-bottom:5px;">
-                    <span>Hari Ini</span>
-                    <span class="tabular">${escapeHtml(formatRupiah(curDayExp))} / ${escapeHtml(formatRupiah(b.daily))}</span>
+                    <span>${isDaily ? escapeHtml(formatDayShort(ui.reportsDate)) : 'Hari Ini'}</span>
+                    <span class="tabular">${escapeHtml(formatRupiah(selectedDayExp))} / ${escapeHtml(formatRupiah(b.daily))}</span>
                   </div>
                   <div class="progress-track"><div class="progress-fill ${cls}" style="width:${p}%;"></div></div>
                 </div>
               `;
             })() : ''}
-            ${b.monthly > 0 ? (() => {
+            ${(!isDaily && b.monthly > 0) ? (() => {
               const p = Math.min(100, Math.round((curMonthExp / b.monthly) * 100));
               const cls = p >= 100 ? 'danger' : p >= 80 ? 'warning' : 'primary';
               return `
@@ -2861,6 +3288,18 @@
                 <span class="tabular" style="font-weight:800;color:var(--income);">${escapeHtml(formatRupiah(it.amount))} <span style="color:var(--text-3);font-size:11px;">(${it.pct}%)</span></span>
               </div>
             `).join('')}
+          </section>
+        ` : ''}
+
+        ${isDaily ? `
+          <section class="card mt-4">
+            <div class="flex items-center justify-between mb-2">
+              <h2 class="card-title">Catatan ${escapeHtml(formatDayShort(ui.reportsDate))}</h2>
+              <span class="badge-chip neutral">${dailyTxList.length} item</span>
+            </div>
+            ${dailyTxList.length === 0
+              ? `<div class="empty-state" style="padding:16px 8px;">Belum ada transaksi tercatat di tanggal ini ✨</div>`
+              : dailyTxList.map(renderTxRow).join('')}
           </section>
         ` : ''}
       `;
@@ -3080,6 +3519,13 @@
 
     function shiftActivityMonth(delta) {
       ui.activityMonth = shiftMonth(ui.activityMonth, delta);
+      ui.activityDate = '';
+      renderApp();
+    }
+
+    function clearActivityDateFilter() {
+      ui.activityDate = '';
+      closeModal();
       renderApp();
     }
 
@@ -3100,8 +3546,209 @@
     }
 
     function shiftReportsPeriod(delta) {
-      if (ui.reportsMode === 'monthly') ui.reportsMonth = shiftMonth(ui.reportsMonth, delta);
+      if (ui.reportsMode === 'daily') ui.reportsDate = shiftDate(ui.reportsDate, delta);
+      else if (ui.reportsMode === 'monthly') ui.reportsMonth = shiftMonth(ui.reportsMonth, delta);
       else ui.reportsYear += delta;
+      renderApp();
+    }
+
+    /* ============================================================
+       9b. POP-UP KALENDER TANGGAL, BULAN & TAHUN
+       ============================================================ */
+    function openCalendarPicker(target = 'activity') {
+      const refDate = target === 'reports'
+        ? (ui.reportsDate || getLocalDateStr())
+        : (ui.activityDate || `${ui.activityMonth}-${pad2(new Date().getDate())}`);
+      ui.pickerMonth = refDate.slice(0, 7);
+      renderCalendarPickerModal(target);
+    }
+
+    function shiftPickerCalendarMonth(target, delta) {
+      ui.pickerMonth = shiftMonth(ui.pickerMonth, delta);
+      renderCalendarPickerModal(target);
+    }
+
+    function renderCalendarPickerModal(target) {
+      const ms = ui.pickerMonth || getLocalMonthStr();
+      const [y, m] = ms.split('-').map(Number);
+      const firstDayIdx = new Date(y, m - 1, 1).getDay();
+      const daysInMonth = new Date(y, m, 0).getDate();
+      const todayStr = getLocalDateStr();
+      const selectedStr = target === 'reports' ? ui.reportsDate : ui.activityDate;
+      const markers = getMonthTxDayMarkers(ms);
+
+      const cells = [];
+      for (let i = 0; i < firstDayIdx; i++) cells.push('<div class="cal-empty"></div>');
+      for (let d = 1; d <= daysInMonth; d++) {
+        const ds = `${y}-${pad2(m)}-${pad2(d)}`;
+        const mk = markers[ds] || null;
+        const dotsHtml = mk
+          ? `<div class="cal-dot-row">${mk.inc ? '<span class="cal-dot inc"></span>' : ''}${mk.exp ? '<span class="cal-dot exp"></span>' : ''}${mk.trf ? '<span class="cal-dot trf"></span>' : ''}</div>`
+          : '<div class="cal-dot-row"></div>';
+        cells.push(`
+          <button class="cal-cell ${ds === todayStr ? 'today' : ''} ${ds === selectedStr ? 'selected' : ''}" onclick="selectCalendarDate('${target}','${ds}')">
+            <span>${d}</span>
+            ${dotsHtml}
+          </button>
+        `);
+      }
+
+      openModal(`
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="card-title" style="font-size:17px;">Pilih Tanggal</h2>
+          <button class="pill-btn" onclick="closeModal()">Tutup</button>
+        </div>
+
+        <div class="flex items-center justify-between mb-3" style="background:rgba(83,111,141,0.08);padding:6px;border-radius:14px;">
+          <button class="pill-btn" onclick="shiftPickerCalendarMonth('${target}',-1)">‹</button>
+          <div style="font-size:14px;font-weight:800;color:var(--primary-dark);">${escapeHtml(formatMonthYear(ms))}</div>
+          <button class="pill-btn" onclick="shiftPickerCalendarMonth('${target}',1)">›</button>
+        </div>
+
+        <div class="cal-weekdays">
+          ${DAY_SHORT.map(d => `<div class="cal-weekday">${d}</div>`).join('')}
+        </div>
+        <div class="cal-grid">${cells.join('')}</div>
+
+        <div class="flex items-center justify-center gap-3 mt-3" style="font-size:10.5px;color:var(--text-2);font-weight:700;">
+          <span class="flex items-center gap-1"><span class="cal-dot inc" style="width:6px;height:6px;"></span>Masuk</span>
+          <span class="flex items-center gap-1"><span class="cal-dot exp" style="width:6px;height:6px;"></span>Keluar</span>
+          <span class="flex items-center gap-1"><span class="cal-dot trf" style="width:6px;height:6px;"></span>Transfer</span>
+        </div>
+
+        <div class="flex gap-2 mt-4">
+          <button class="btn-block secondary flex-1" onclick="selectCalendarDate('${target}','${todayStr}')">Hari Ini</button>
+          ${target === 'activity' ? `<button class="btn-block secondary flex-1" onclick="clearActivityDateFilter()">Semua Sebulan</button>` : ''}
+        </div>
+      `);
+    }
+
+    function selectCalendarDate(target, dateStr) {
+      if (target === 'reports') {
+        ui.reportsMode = 'daily';
+        ui.reportsDate = dateStr;
+      } else {
+        ui.activityMonth = dateStr.slice(0, 7);
+        ui.activityDate = dateStr;
+      }
+      closeModal();
+      renderApp();
+    }
+
+    function openMonthYearPicker(target = 'activity') {
+      const refMonth = target === 'reports' ? ui.reportsMonth : ui.activityMonth;
+      ui.pickerYear = parseInt((refMonth || getLocalMonthStr()).slice(0, 4), 10);
+      renderMonthYearPickerModal(target);
+    }
+
+    function shiftPickerYear(target, delta) {
+      ui.pickerYear += delta;
+      renderMonthYearPickerModal(target);
+    }
+
+    function renderMonthYearPickerModal(target) {
+      const y = ui.pickerYear;
+      const curReal = getLocalMonthStr();
+      const selected = target === 'reports' ? ui.reportsMonth : ui.activityMonth;
+      const markers = getYearTxMonthMarkers(y);
+
+      openModal(`
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="card-title" style="font-size:17px;">Pilih Bulan &amp; Tahun</h2>
+          <button class="pill-btn" onclick="closeModal()">Tutup</button>
+        </div>
+
+        <div class="flex items-center justify-between mb-3" style="background:rgba(83,111,141,0.08);padding:6px;border-radius:14px;">
+          <button class="pill-btn" onclick="shiftPickerYear('${target}',-1)">‹</button>
+          <div style="font-size:15px;font-weight:800;color:var(--primary-dark);">${y}</div>
+          <button class="pill-btn" onclick="shiftPickerYear('${target}',1)">›</button>
+        </div>
+
+        <div class="month-grid">
+          ${MONTH_SHORT.map((lbl, idx) => {
+            const ms = `${y}-${pad2(idx + 1)}`;
+            const hasData = markers.has(ms);
+            return `
+              <button class="month-cell ${ms === curReal ? 'current' : ''} ${ms === selected ? 'selected' : ''}" onclick="selectPickerMonth('${target}',${idx + 1})">
+                <span>${lbl}</span>
+                ${hasData ? '<span class="cal-dot inc" style="width:4px;height:4px;"></span>' : '<span style="height:4px;"></span>'}
+              </button>
+            `;
+          }).join('')}
+        </div>
+
+        <button class="btn-block secondary mt-4" onclick="jumpToCurrentMonth('${target}')">Bulan Ini (${escapeHtml(MONTH_SHORT[new Date().getMonth()] + ' ' + new Date().getFullYear())})</button>
+      `);
+    }
+
+    function selectPickerMonth(target, monthNum) {
+      const ms = `${ui.pickerYear}-${pad2(monthNum)}`;
+      if (target === 'reports') {
+        ui.reportsMode = 'monthly';
+        ui.reportsMonth = ms;
+      } else {
+        ui.activityMonth = ms;
+        ui.activityDate = '';
+      }
+      closeModal();
+      renderApp();
+    }
+
+    function jumpToCurrentMonth(target) {
+      const cur = getLocalMonthStr();
+      if (target === 'reports') {
+        ui.reportsMode = 'monthly';
+        ui.reportsMonth = cur;
+      } else {
+        ui.activityMonth = cur;
+        ui.activityDate = '';
+      }
+      closeModal();
+      renderApp();
+    }
+
+    function openYearPicker() {
+      ui.pickerYear = ui.reportsYear || new Date().getFullYear();
+      renderYearPickerModal();
+    }
+
+    function shiftYearPickerPage(delta) {
+      ui.pickerYear += delta;
+      renderYearPickerModal();
+    }
+
+    function renderYearPickerModal() {
+      const center = ui.pickerYear;
+      const curYear = new Date().getFullYear();
+      const years = Array.from({ length: 9 }, (_, i) => center - 4 + i);
+      openModal(`
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="card-title" style="font-size:17px;">Pilih Tahun</h2>
+          <button class="pill-btn" onclick="closeModal()">Tutup</button>
+        </div>
+
+        <div class="flex items-center justify-between mb-3" style="background:rgba(83,111,141,0.08);padding:6px;border-radius:14px;">
+          <button class="pill-btn" onclick="shiftYearPickerPage(-9)">‹</button>
+          <div style="font-size:14px;font-weight:800;color:var(--primary-dark);">${years[0]} – ${years[years.length - 1]}</div>
+          <button class="pill-btn" onclick="shiftYearPickerPage(9)">›</button>
+        </div>
+
+        <div class="month-grid">
+          ${years.map(yr => `
+            <button class="month-cell ${yr === curYear ? 'current' : ''} ${yr === ui.reportsYear ? 'selected' : ''}" onclick="selectReportsYear(${yr})">
+              <span>${yr}</span>
+            </button>
+          `).join('')}
+        </div>
+
+        <button class="btn-block secondary mt-4" onclick="selectReportsYear(${curYear})">Tahun Ini (${curYear})</button>
+      `);
+    }
+
+    function selectReportsYear(year) {
+      ui.reportsMode = 'yearly';
+      ui.reportsYear = year;
+      closeModal();
       renderApp();
     }
 
@@ -3234,7 +3881,7 @@
       el.addEventListener('touchend', () => { ui.notchTouchStartY = null; }, { passive: true });
       el.addEventListener('touchcancel', () => { ui.notchTouchStartY = null; }, { passive: true });
 
-      const targetH = Math.max(70, Math.ceil(inner.offsetHeight) + 1);
+      const targetH = Math.max(66, Math.ceil(inner.offsetHeight) + 2);
       el.style.height = '34px';
       void el.offsetWidth;
 
@@ -4441,6 +5088,7 @@
        ============================================================ */
     function initApp() {
       try {
+        updateIosBlurGuard();
         state = loadState();
         pickFreshSubtitle(true);
         renderApp();
@@ -4460,6 +5108,7 @@
         window.addEventListener('resize', () => {
           if (resizeTimer) clearTimeout(resizeTimer);
           resizeTimer = setTimeout(() => {
+            updateIosBlurGuard();
             if (ui.activeTab === 'home') updateHomeSubtitleMarquee();
             const notchEl = document.getElementById('notch-island-el');
             const notchRoot = document.getElementById('notch-root');
