@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" style="background-color:#DCE5EE;">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
@@ -16,6 +16,37 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link id="apple-touch-icon-link" rel="apple-touch-icon" href="./icon.svg" />
+
+  <!-- Inisialisasi warna tema instan sebelum body digambar agar bebas kedip warna -->
+  <script>
+    (function () {
+      try {
+        var map = {
+          slate:    { b: '#DCE5EE', p: '#536F8D', h1: '#5B7694', h2: '#3F556D' },
+          sage:     { b: '#DCE7E2', p: '#4E7A67', h1: '#588270', h2: '#3C5E4F' },
+          lavender: { b: '#E4E0EE', p: '#6B5B95', h1: '#7867A3', h2: '#514275' },
+          rose:     { b: '#EFE1E5', p: '#9A6373', h1: '#A87080', h2: '#7A4A58' },
+          sand:     { b: '#ECE5DA', p: '#856E54', h1: '#947C61', h2: '#66523C' }
+        };
+        var raw = window.localStorage ? window.localStorage.getItem('ainun_nisa_ledger_v2') : null;
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          var key = parsed && parsed.settings && parsed.settings.theme;
+          var t = map[key];
+          if (t) {
+            var r = document.documentElement.style;
+            r.backgroundColor = t.b;
+            r.setProperty('--bg-base', t.b);
+            r.setProperty('--primary', t.p);
+            r.setProperty('--hero-1', t.h1);
+            r.setProperty('--hero-2', t.h2);
+            var m = document.getElementById('meta-theme-color');
+            if (m) m.setAttribute('content', t.b);
+          }
+        }
+      } catch (e) {}
+    })();
+  </script>
 
   <style>
     /* ============================================================
@@ -96,6 +127,10 @@
       overscroll-behavior-y: none;
     }
 
+    body.is-splash-active {
+      overflow: hidden;
+    }
+
     button, input, select, textarea {
       font-family: inherit;
     }
@@ -108,7 +143,162 @@
       padding: 0;
     }
 
-    /* Layer ambient background GPU (pengganti background-attachment: fixed agar bebas blank flash) */
+    /* ============================================================
+       1B. SPLASH SCREEN ELEGAN ALA GEMINI (Aurora Luminous Shimmer)
+       ============================================================ */
+    #app-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      background-color: var(--bg-base);
+      overflow: hidden;
+      opacity: 1;
+      transform: translateZ(0) scale(1);
+      transition: opacity 0.44s cubic-bezier(0.22, 1, 0.36, 1), transform 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+
+    #app-splash.splash-hide {
+      opacity: 0;
+      transform: translateZ(0) scale(1.03);
+      pointer-events: none;
+    }
+
+    .splash-aurora {
+      position: absolute;
+      inset: -25%;
+      pointer-events: none;
+      will-change: transform, opacity;
+      background:
+        radial-gradient(42% 38% at 28% 34%, rgba(142, 179, 240, 0.46) 0%, rgba(142, 179, 240, 0) 70%),
+        radial-gradient(40% 36% at 72% 40%, rgba(182, 155, 232, 0.42) 0%, rgba(182, 155, 232, 0) 70%),
+        radial-gradient(44% 40% at 50% 70%, rgba(235, 178, 198, 0.34) 0%, rgba(235, 178, 198, 0) 72%);
+      animation: splashDrift 4.8s ease-in-out infinite alternate;
+    }
+
+    @keyframes splashDrift {
+      0% { transform: translate3d(-3%, -2%, 0) scale(1); opacity: 0.85; }
+      50% { transform: translate3d(2%, 3%, 0) scale(1.06); opacity: 1; }
+      100% { transform: translate3d(-1%, 2%, 0) scale(1.02); opacity: 0.9; }
+    }
+
+    .splash-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .splash-orb-wrap {
+      position: relative;
+      width: 82px;
+      height: 82px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .splash-orb-halo {
+      position: absolute;
+      inset: -12px;
+      border-radius: 34px;
+      background: radial-gradient(circle, rgba(139, 132, 218, 0.34) 0%, rgba(255, 255, 255, 0) 70%);
+      animation: splashHalo 2.2s ease-in-out infinite;
+    }
+
+    @keyframes splashHalo {
+      0%, 100% { transform: scale(0.92); opacity: 0.55; }
+      50% { transform: scale(1.12); opacity: 1; }
+    }
+
+    .splash-icon-tile {
+      position: relative;
+      width: 74px;
+      height: 74px;
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(22px) saturate(175%);
+      -webkit-backdrop-filter: blur(22px) saturate(175%);
+      border: 1px solid rgba(255, 255, 255, 0.94);
+      box-shadow: 0 18px 36px rgba(45, 65, 86, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    .splash-sparkle {
+      width: 36px;
+      height: 36px;
+      transform-origin: center;
+      animation: splashSparkle 2.4s ease-in-out infinite;
+    }
+
+    @keyframes splashSparkle {
+      0%, 100% { transform: scale(0.9) rotate(-4deg); opacity: 0.88; }
+      50% { transform: scale(1.08) rotate(8deg); opacity: 1; }
+    }
+
+    .splash-title {
+      margin: 18px 0 0;
+      font-size: 18.5px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--text-1);
+    }
+
+    .splash-sub {
+      margin: 6px 0 0;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-2);
+    }
+
+    .splash-shimmer-bar {
+      margin-top: 16px;
+      width: 148px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.58);
+      border: 1px solid rgba(255, 255, 255, 0.76);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .splash-shimmer-fill {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      background: linear-gradient(
+        90deg,
+        rgba(91, 118, 148, 0) 0%,
+        rgba(91, 118, 148, 0.48) 32%,
+        rgba(139, 127, 216, 0.72) 52%,
+        rgba(220, 130, 158, 0.56) 72%,
+        rgba(91, 118, 148, 0) 100%
+      );
+      transform: translate3d(-100%, 0, 0);
+      animation: splashSweep 1.35s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+    }
+
+    @keyframes splashSweep {
+      0% { transform: translate3d(-100%, 0, 0); }
+      100% { transform: translate3d(100%, 0, 0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .splash-aurora, .splash-orb-halo, .splash-sparkle, .splash-shimmer-fill {
+        animation: none;
+      }
+    }
+
+    /* Layer ambient background GPU */
     .app-bg-layer {
       position: fixed;
       inset: 0;
@@ -327,7 +517,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 18px;
+      font-size: 19px;
       flex-shrink: 0;
       background: var(--primary-soft);
     }
@@ -513,9 +703,11 @@
       border: 1px solid var(--surface-border);
       box-shadow: var(--shadow-soft);
       color: var(--text-1);
+      font-size: 19px;
+      line-height: 1;
       transition: transform 0.14s ease;
     }
-    .icon-circle-btn:active { transform: scale(0.94); }
+    .icon-circle-btn:active { transform: scale(0.92); }
 
     .clock-pill {
       display: inline-flex;
@@ -894,7 +1086,7 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 3px 8px;
+      padding: 3px 9px;
       border-radius: 999px;
       font-size: 10.5px;
       font-weight: 800;
@@ -1028,7 +1220,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 17px;
+      font-size: 18px;
       flex-shrink: 0;
       background: var(--primary-soft);
     }
@@ -1044,7 +1236,7 @@
       font-size: 11.5px;
       color: var(--text-2);
       margin-top: 2px;
-      line-height: 1.3;
+      line-height: 1.35;
     }
 
     .chevron {
@@ -1474,7 +1666,34 @@
     }
   </style>
 </head>
-<body>
+<body class="is-splash-active">
+  <!-- Splash Screen Elegan ala Gemini (langsung tampil sejak render pertama) -->
+  <div id="app-splash" onclick="hideAppSplash()" role="status" aria-label="Menyiapkan Catatan Ainun Nisa">
+    <div class="splash-aurora" aria-hidden="true"></div>
+    <div class="splash-content">
+      <div class="splash-orb-wrap">
+        <div class="splash-orb-halo" aria-hidden="true"></div>
+        <div class="splash-icon-tile">
+          <svg class="splash-sparkle" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="gemSparkGrad" x1="4" y1="4" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#5B7694"/>
+                <stop offset="52%" stop-color="#8B7FD8"/>
+                <stop offset="100%" stop-color="#DC829E"/>
+              </linearGradient>
+            </defs>
+            <path d="M18 2C18.8 11.2 24.8 17.2 34 18C24.8 18.8 18.8 24.8 18 34C17.2 24.8 11.2 18.8 2 18C11.2 17.2 17.2 11.2 18 2Z" fill="url(#gemSparkGrad)"/>
+          </svg>
+        </div>
+      </div>
+      <div class="splash-title">Catatan Ainun Nisa ❤️</div>
+      <div class="splash-sub">Menyiapkan ruang catatanmu...</div>
+      <div class="splash-shimmer-bar" aria-hidden="true">
+        <div class="splash-shimmer-fill"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- Layer ambient background (bebas repaint flash saat buka/scroll iOS) -->
   <div class="app-bg-layer" aria-hidden="true"></div>
 
@@ -1511,10 +1730,11 @@
        ============================================================ */
     const STORAGE_KEY = 'ainun_nisa_ledger_v2';
     const SUBTITLE_LAST_KEY = 'ainun_nisa_last_subtitle';
-    const APP_VERSION = 'AN.1.3';
+    const APP_VERSION = 'AN.1.4';
     const STORAGE_QUOTA_ESTIMATE = 5 * 1024 * 1024;
     const NOTCH_DEFAULT_DURATION = 10000;
     const SUBTITLE_ROTATE_MS = 60000;
+    const SPLASH_MIN_MS = 1100;
 
     const DAY_NAMES = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
     const DAY_SHORT = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
@@ -1797,7 +2017,9 @@
       notchTouchStartY: null,
       notchSwiped: false,
       storageError: null,
-      storageWarned80: false
+      storageWarned80: false,
+      splashDismissed: false,
+      splashHideTimer: null
     };
 
     let txDraft = null;
@@ -1808,7 +2030,27 @@
     let pickerCalMonth = '';
 
     /* ============================================================
-       3. UTILITAS AMAN (LOCALSTORAGE, TANGGAL, FORMAT, ESCAPE)
+       3. SPLASH SCREEN CONTROLLER
+       ============================================================ */
+    function hideAppSplash() {
+      if (ui.splashDismissed) return;
+      ui.splashDismissed = true;
+      if (ui.splashHideTimer) {
+        clearTimeout(ui.splashHideTimer);
+        ui.splashHideTimer = null;
+      }
+      document.body.classList.remove('is-splash-active');
+      const splash = document.getElementById('app-splash');
+      if (!splash) return;
+      splash.classList.add('splash-hide');
+      setTimeout(() => {
+        if (splash && splash.parentNode) splash.parentNode.removeChild(splash);
+        if (ui.activeTab === 'home') updateHomeSubtitleMarquee();
+      }, 480);
+    }
+
+    /* ============================================================
+       4. UTILITAS AMAN (LOCALSTORAGE, TANGGAL, FORMAT, ESCAPE)
        ============================================================ */
     function safeStorageGet(key) {
       try {
@@ -1974,7 +2216,7 @@
     }
 
     /* ============================================================
-       4. DATA DEFAULT, MIGRASI AMAN & LOCALSTORAGE MONITOR
+       5. DATA DEFAULT, MIGRASI AMAN & LOCALSTORAGE MONITOR
        ============================================================ */
     function createDefaultState() {
       return {
@@ -2097,11 +2339,16 @@
     function getStorageUsage() {
       try {
         const raw = safeStorageGet(STORAGE_KEY) || '';
-        const bytes = raw.length * 2;
-        const pct = Math.min(100, Math.round((bytes / STORAGE_QUOTA_ESTIMATE) * 100));
-        return { bytes, pct };
+        const totalBytes = raw.length * 2;
+        const photoStr = (state && state.profile && state.profile.photo) ? state.profile.photo : '';
+        const photoBytes = photoStr.length * 2;
+        const dataBytes = Math.max(0, totalBytes - photoBytes);
+        const pct = Math.min(100, Math.round((totalBytes / STORAGE_QUOTA_ESTIMATE) * 100));
+        const remainingBytes = Math.max(0, STORAGE_QUOTA_ESTIMATE - totalBytes);
+        const estRemainingTx = Math.floor(remainingBytes / 400);
+        return { bytes: totalBytes, photoBytes, dataBytes, pct, estRemainingTx };
       } catch (e) {
-        return { bytes: 0, pct: 0 };
+        return { bytes: 0, photoBytes: 0, dataBytes: 0, pct: 0, estRemainingTx: 12000 };
       }
     }
 
@@ -2126,11 +2373,13 @@
       ui.storageError = null;
       const bytes = json.length * 2;
       const pct = (bytes / STORAGE_QUOTA_ESTIMATE) * 100;
-      if (pct >= 80 && !ui.storageWarned80) {
+      if (pct < 75) {
+        ui.storageWarned80 = false;
+      } else if (pct >= 80 && !ui.storageWarned80) {
         ui.storageWarned80 = true;
         showNotchAlert({
           type: 'warning',
-          icon: '💾',
+          icon: '📦',
           title: `Memori lokal sudah ${Math.round(pct)}%`,
           subtitle: 'Ketuk untuk cadangkan JSON agar data tetap aman, Boo',
           badge: `${Math.round(pct)}%`,
@@ -2162,7 +2411,7 @@
     }
 
     /* ============================================================
-       5. KALKULASI SALDO, KANTONG, TABUNGAN & BUDGET
+       6. KALKULASI SALDO, KANTONG, TABUNGAN & BUDGET
        ============================================================ */
     function getWalletById(id) {
       return state.wallets.find(w => w.id === id) || null;
@@ -2350,11 +2599,12 @@
     }
 
     /* ============================================================
-       6. TEMA, WALLPAPER & IKON DINAMIS
+       7. TEMA, WALLPAPER & IKON DINAMIS
        ============================================================ */
     function applyThemeAndWallpaper() {
       const t = THEMES[state.settings.theme] || THEMES.slate;
       const r = document.documentElement.style;
+      r.backgroundColor = t.bgBase;
       r.setProperty('--bg-base', t.bgBase);
       r.setProperty('--bg-glass-top', t.glassTop);
       r.setProperty('--bg-grad-1', t.grad1);
@@ -2414,7 +2664,7 @@
     }
 
     /* ============================================================
-       7. SUBTITLE HOME (1 MENIT, BERDASARKAN WAKTU, MARQUEE KANAN->KIRI)
+       8. SUBTITLE HOME (1 MENIT, BERDASARKAN WAKTU, MARQUEE KANAN->KIRI)
        ============================================================ */
     function getTimeSlot(hour) {
       if (hour < 5) return 'dini';
@@ -2425,7 +2675,7 @@
       return 'larut';
     }
 
-    function pickFreshSubtitle(forceSlot = false) {
+    function pickFreshSubtitle() {
       const slot = getTimeSlot(new Date().getHours());
       const pool = SUBTITLES_BY_SLOT[slot] || SUBTITLES_BY_SLOT.sore;
       const lastSaved = safeStorageGet(SUBTITLE_LAST_KEY) || ui.currentSubtitle;
@@ -2435,7 +2685,6 @@
       ui.currentSubtitle = next;
       ui.lastSubtitleSlot = slot;
       safeStorageSet(SUBTITLE_LAST_KEY, next);
-      if (forceSlot) return next;
       return next;
     }
 
@@ -2525,7 +2774,7 @@
     }
 
     function refreshSubtitleOnResume() {
-      const next = pickFreshSubtitle(true);
+      const next = pickFreshSubtitle();
       if (ui.activeTab === 'home') applySubtitleTextWithFade(next);
       startSubtitleRotator();
     }
@@ -2544,7 +2793,7 @@
     }
 
     /* ============================================================
-       8. RENDER UTAMA, NAVIGASI BAWAH & GRAFIK SVG
+       9. RENDER UTAMA, NAVIGASI BAWAH & GRAFIK SVG
        ============================================================ */
     function renderBottomNav() {
       const nav = document.getElementById('bottom-nav');
@@ -2627,19 +2876,19 @@
       if (tx.type === 'transfer') {
         icon = '🔁';
         title = tx.note || `Transfer ${w ? w.name : ''} → ${wTo ? wTo.name : ''}`;
-        sub = `${w ? w.name : 'Dompet'} → ${wTo ? wTo.name : 'Dompet'} · ${tx.time || ''}`;
+        sub = [`${w ? w.name : 'Dompet'} → ${wTo ? wTo.name : 'Dompet'}`, tx.time || ''].filter(Boolean).join(' · ');
         amtClass = 'trf';
         amtPrefix = '';
       } else if (tx.type === 'income') {
         icon = cat ? cat.icon : '💰';
         title = tx.note || (cat ? cat.name : 'Pemasukan');
-        sub = `${cat ? cat.name : 'Pemasukan'} · ${w ? w.name : ''} · ${tx.time || ''}`;
+        sub = [cat ? cat.name : 'Pemasukan', w ? w.name : '', tx.time || ''].filter(Boolean).join(' · ');
         amtClass = 'in';
         amtPrefix = '+';
       } else {
         icon = cat ? cat.icon : '💸';
         title = tx.note || (cat ? cat.name : 'Pengeluaran');
-        sub = `${cat ? cat.name : 'Pengeluaran'} · ${w ? w.name : ''} · ${tx.time || ''}`;
+        sub = [cat ? cat.name : 'Pengeluaran', w ? w.name : '', tx.time || ''].filter(Boolean).join(' · ');
         amtClass = 'out';
         amtPrefix = '-';
       }
@@ -2678,7 +2927,6 @@
         return bars;
       }
 
-      // Bulan ini dibagi 4 pekan agar tetap lega & mudah disentuh di iPhone
       const curMonth = getLocalMonthStr();
       const parts = curMonth.split('-').map(Number);
       const lastDay = new Date(parts[0], parts[1], 0).getDate();
@@ -2818,7 +3066,7 @@
       if (usage.pct >= 80) {
         return `
           <button class="alert-banner" onclick="ui.activeTab='settings';ui.settingsBackupChoice='json';renderApp();">
-            <span style="font-size:17px;">💾</span>
+            <span style="font-size:17px;">📦</span>
             <div class="flex-1 min-w-0">
               <div style="font-weight:800;">Memori Lokal Terpakai ${usage.pct}%</div>
               <div style="margin-top:2px;">Ketuk di sini untuk segera menyimpan Cadangan JSON ya, Boo.</div>
@@ -2830,7 +3078,7 @@
     }
 
     /* ============================================================
-       9. VIEW: HOME, ACTIVITY, REPORTS & SETTINGS
+       10. VIEW: HOME, ACTIVITY, REPORTS & SETTINGS
        ============================================================ */
     function renderHomeView() {
       const curMonth = getLocalMonthStr();
@@ -2853,10 +3101,6 @@
         .sort((a, b) => (`${b.date} ${b.time || ''}`).localeCompare(`${a.date} ${a.time || ''}`))
         .slice(0, 5);
 
-      const eyeSvg = hide
-        ? '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>'
-        : '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
-
       return `
         <div class="stack-md">
           <!-- Header Home -->
@@ -2868,7 +3112,7 @@
                 <span id="home-subtitle-track" class="subtitle-marquee-track">${escapeHtml(ui.currentSubtitle)}</span>
               </div>
             </div>
-            <button class="icon-circle-btn" onclick="toggleHideBalance()" aria-label="${hide ? 'Tampilkan saldo' : 'Sembunyikan saldo'}">${eyeSvg}</button>
+            <button class="icon-circle-btn" onclick="toggleHideBalance()" aria-label="${hide ? 'Tampilkan saldo' : 'Sembunyikan saldo'}">${hide ? '🙈' : '👀'}</button>
           </div>
 
           ${renderStorageWarningBanner()}
@@ -3134,7 +3378,7 @@
 
           <!-- Pencarian & Filter -->
           <div class="search-box">
-            <span style="font-size:14px;opacity:0.65;">🔍</span>
+            <span style="font-size:14px;opacity:0.75;">🔎</span>
             <input type="search" value="${escapeHtml(ui.activityQuery)}" placeholder="Cari catatan, kategori, atau dompet..." oninput="onActivitySearchInput(this)" />
           </div>
 
@@ -3313,7 +3557,8 @@
       const selectedMonthExp = getMonthTotals(activeMonthStr).expense;
       const selectedDayExp = getDailyTotalExpense(isDaily ? ui.reportsDate : getLocalDateStr());
 
-      const showBudgetCard = (isDaily && b.daily > 0) || (!isDaily && b.monthly > 0);
+      // Perbaikan kecil: tampilkan pantauan batas hanya pada tab Harian atau Bulanan (tidak rancu di tab Tahunan)
+      const showBudgetCard = (isDaily && b.daily > 0) || (isMonthly && b.monthly > 0);
 
       const selYearMonth = (yearData && ui.selectedYearBar)
         ? yearData.months.find(m => m.month === ui.selectedYearBar)
@@ -3374,7 +3619,7 @@
                   </div>
                 `;
               })() : ''}
-              ${(!isDaily && b.monthly > 0) ? (() => {
+              ${(isMonthly && b.monthly > 0) ? (() => {
                 const p = Math.min(100, Math.round((selectedMonthExp / b.monthly) * 100));
                 const cls = p >= 100 ? 'danger' : p >= 80 ? 'warning' : 'primary';
                 return `
@@ -3485,6 +3730,10 @@
 
       const memBadgeCls = ui.storageError ? 'danger' : (usage.pct >= 80 ? 'warn' : 'ok');
       const memBadgeTxt = ui.storageError ? 'Perlu Cek' : (usage.pct >= 80 ? 'Hampir Penuh' : 'Aman');
+      const hasPhoto = usage.photoBytes > 1024;
+      const estText = usage.estRemainingTx >= 1000
+        ? `±${formatNumberDots(Math.floor(usage.estRemainingTx / 1000) * 1000)}+`
+        : `±${formatNumberDots(usage.estRemainingTx)}`;
 
       return `
         <div class="stack-md">
@@ -3559,7 +3808,7 @@
                 <span class="chevron">›</span>
               </button>
               <button class="setting-row" onclick="openWallpaperModal()">
-                <div class="setting-icon">🖼️</div>
+                <div class="setting-icon">🪄</div>
                 <div class="flex-1 min-w-0">
                   <div class="setting-title">Wallpaper Latar</div>
                   <div class="setting-sub">${escapeHtml(wpInfo.name)} — ${escapeHtml(wpInfo.sub)}</div>
@@ -3567,7 +3816,7 @@
                 <span class="chevron">›</span>
               </button>
               <button class="setting-row" onclick="toggleHideBalance()">
-                <div class="setting-icon">👁️</div>
+                <div class="setting-icon">🙈</div>
                 <div class="flex-1 min-w-0">
                   <div class="setting-title">Sembunyikan Saldo</div>
                   <div class="setting-sub">Samarkan angka di layar &amp; notifikasi</div>
@@ -3577,12 +3826,12 @@
             </div>
           </div>
 
-          <!-- Group Data & Cadangan (Pilihan bertahap agar clean & tidak penuh tombol) -->
+          <!-- Group Data & Cadangan -->
           <div>
             <div class="section-eyebrow">Data &amp; Cadangan</div>
             <div class="inset-group">
               <button class="setting-row" onclick="toggleSettingsBackupChoice('json')">
-                <div class="setting-icon">💾</div>
+                <div class="setting-icon">📦</div>
                 <div class="flex-1 min-w-0">
                   <div class="setting-title">Cadangkan Data (JSON)</div>
                   <div class="setting-sub">Simpan seluruh catatan &amp; pengaturan</div>
@@ -3613,7 +3862,7 @@
               ` : ''}
 
               <button class="setting-row" onclick="toggleSettingsBackupChoice('restore')">
-                <div class="setting-icon" style="background:var(--savings-soft);">♻️</div>
+                <div class="setting-icon" style="background:var(--savings-soft);">📥</div>
                 <div class="flex-1 min-w-0">
                   <div class="setting-title">Pulihkan Data (Restore)</div>
                   <div class="setting-sub">Kembalikan dari file atau teks backup</div>
@@ -3638,14 +3887,18 @@
             <div class="inset-group">
               <div class="setting-row" style="flex-direction:column;align-items:stretch;gap:8px;cursor:default;">
                 <div class="flex items-center justify-between gap-2">
-                  <div>
+                  <div class="min-w-0">
                     <div class="setting-title">Memori Lokal Perangkat</div>
-                    <div class="setting-sub tabular">${escapeHtml(formatBytes(usage.bytes))} dari ±5 MB · ${state.transactions.length} catatan</div>
+                    <div class="setting-sub tabular">${escapeHtml(formatBytes(usage.bytes))} terpakai · ${state.transactions.length} catatan</div>
                   </div>
                   <span class="badge-pill ${memBadgeCls}">${memBadgeTxt}</span>
                 </div>
                 <div class="progress-track">
                   <div class="progress-fill ${usage.pct >= 80 ? 'warning' : 'income'}" style="width:${Math.max(3, usage.pct)}%;"></div>
+                </div>
+                <div style="font-size:11px;color:var(--text-2);line-height:1.45;">
+                  ${hasPhoto ? `Foto profil memakai <strong>${escapeHtml(formatBytes(usage.photoBytes))}</strong>, sedangkan data catatan hanya <strong>${escapeHtml(formatBytes(usage.dataBytes))}</strong>.<br/>` : ''}
+                  Masih muat sekitar <strong>${estText} catatan</strong> lagi — sangat lega untuk pemakaian jangka panjang (batas standar browser ±5 MB lokal).
                 </div>
               </div>
 
@@ -3676,7 +3929,7 @@
               ` : ''}
 
               <button class="setting-row" onclick="openResetConfirmModal()">
-                <div class="setting-icon" style="background:var(--danger-soft);">🗑️</div>
+                <div class="setting-icon" style="background:var(--danger-soft);">🧹</div>
                 <div class="flex-1 min-w-0">
                   <div class="setting-title" style="color:var(--danger);">Reset Semua Data Lokal</div>
                   <div class="setting-sub">Hapus seluruh catatan di perangkat ini</div>
@@ -3692,7 +3945,7 @@
     }
 
     /* ============================================================
-       10. iOS LIQUID GLASS BUBBLE TOAST (GPU-Only, Zero Flicker, 10s)
+       11. iOS LIQUID GLASS BUBBLE TOAST (GPU-Only, Zero Flicker, 10s)
        ============================================================ */
     function dismissNotchAlert() {
       const el = document.getElementById('notch-island-el');
@@ -3796,7 +4049,7 @@
     }
 
     /* ============================================================
-       11. MODAL HELPER & PEMILIH TANGGAL / BULAN / TAHUN
+       12. MODAL HELPER & PEMILIH TANGGAL / BULAN / TAHUN
        ============================================================ */
     function openModal(innerHtml) {
       const root = document.getElementById('modal-root');
@@ -3894,7 +4147,7 @@
       const parts = pickerCalMonth.split('-').map(Number);
       const yr = parts[0];
       const mo = parts[1];
-      const firstDay = new Date(yr, mo - 1, 1).getDay(); // 0=Min
+      const firstDay = new Date(yr, mo - 1, 1).getDay();
       const mondayOffset = (firstDay + 6) % 7;
       const daysInMonth = new Date(yr, mo, 0).getDate();
 
@@ -3966,7 +4219,7 @@
     }
 
     /* ============================================================
-       12. MODAL TRANSAKSI (TAMBAH, EDIT, HAPUS, CEK MINUS & BUDGET)
+       13. MODAL TRANSAKSI (TAMBAH, EDIT, HAPUS, CEK MINUS & BUDGET)
        ============================================================ */
     function openTxModal(editId) {
       const dailyWallets = getDailyWallets();
@@ -3978,13 +4231,18 @@
         if (!existing) return;
         txDraft = { ...existing, isEdit: true };
       } else {
+        const defaultDate = (ui.activeTab === 'activity' && ui.activityDate)
+          ? ui.activityDate
+          : ((ui.activeTab === 'reports' && ui.reportsMode === 'daily' && ui.reportsDate)
+              ? ui.reportsDate
+              : getLocalDateStr());
         const firstExpCat = state.categories.find(c => c.type === 'expense');
         txDraft = {
           id: '',
           isEdit: false,
           type: 'expense',
           amount: 0,
-          date: ui.activityDate || getLocalDateStr(),
+          date: defaultDate,
           time: getLocalTimeStr(),
           walletId: firstW,
           toWalletId: secondW,
@@ -4085,6 +4343,7 @@
                 </select>
               </div>
             </div>
+            ${dailyWallets.length < 2 ? `<div style="font-size:11.5px;color:#8A580B;background:var(--warning-soft);padding:9px 11px;border-radius:12px;">Tambahkan minimal 1 kantong harian lagi di <strong>Settings → Dompet</strong> agar bisa memindahkan saldo ya, Boo.</div>` : ''}
           ` : `
             <div>
               <label class="form-label" for="tx-wallet-select">${txDraft.type === 'income' ? 'Masuk ke Kantong' : 'Ambil dari Kantong'}</label>
@@ -4121,15 +4380,14 @@
       const d = txDraft;
       if (!d) return;
       if (!d.amount || d.amount <= 0) {
-        showNotchAlert({ type: 'warning', icon: '✏️', title: 'Nominal belum diisi, Boo', subtitle: 'Masukkan angka lebih dari Rp 0 ya' });
+        showNotchAlert({ type: 'warning', icon: '✍️', title: 'Nominal belum diisi, Boo', subtitle: 'Masukkan angka lebih dari Rp 0 ya' });
         return;
       }
-      if (d.type === 'transfer' && d.walletId === d.toWalletId) {
+      if (d.type === 'transfer' && (!d.walletId || !d.toWalletId || d.walletId === d.toWalletId)) {
         showNotchAlert({ type: 'warning', icon: '🔁', title: 'Pilih kantong tujuan yang berbeda', subtitle: 'Kantong asal dan tujuan tidak boleh sama' });
         return;
       }
 
-      const prevTx = d.isEdit ? { ...state.transactions.find(t => t.id === d.id) } : null;
       const newObj = {
         id: d.isEdit ? d.id : generateId('tx'),
         type: d.type,
@@ -4224,7 +4482,6 @@
           });
         }
       }
-      void prevTx;
     }
 
     function confirmDeleteTx(txId) {
@@ -4247,11 +4504,11 @@
       }
       closeModal();
       renderApp();
-      showNotchAlert({ type: 'info', icon: '🗑️', title: 'Catatan berhasil dihapus', subtitle: `Saldo sudah disesuaikan kembali, ${state.profile.nickname}` });
+      showNotchAlert({ type: 'info', icon: '🧹', title: 'Catatan berhasil dihapus', subtitle: `Saldo sudah disesuaikan kembali, ${state.profile.nickname}` });
     }
 
     /* ============================================================
-       13. DOMPET, TABUNGAN 🦄 & TARGET, BUDGET, KATEGORI
+       14. DOMPET, TABUNGAN 🦄 & TARGET, BUDGET, KATEGORI
        ============================================================ */
     function openWalletsManagerModal() {
       const daily = getDailyWallets();
@@ -4413,7 +4670,7 @@
       }
       closeModal();
       renderApp();
-      showNotchAlert({ type: 'info', icon: '🗑️', title: 'Kantong berhasil dihapus', subtitle: 'Daftar dompet sudah diperbarui' });
+      showNotchAlert({ type: 'info', icon: '🧹', title: 'Kantong berhasil dihapus', subtitle: 'Daftar dompet sudah diperbarui' });
     }
 
     /* Tabungan 🦄 (Manual, Terpisah) */
@@ -4476,9 +4733,20 @@
       }
 
       const oldBal = Math.round(Number(sav.openingBalance) || 0);
+      if (mode === 'sub' && amt > oldBal) {
+        showNotchAlert({
+          type: 'warning',
+          icon: '🦄',
+          title: 'Saldo Tabungan belum cukup, Boo',
+          subtitle: `Saat ini tersedia ${formatRupiah(oldBal)}`,
+          shake: true
+        });
+        return;
+      }
+
       let nextBal = oldBal;
       if (mode === 'add') nextBal = oldBal + amt;
-      else if (mode === 'sub') nextBal = Math.max(0, oldBal - amt);
+      else if (mode === 'sub') nextBal = oldBal - amt;
       else nextBal = Math.max(0, amt);
 
       sav.openingBalance = nextBal;
@@ -4645,7 +4913,7 @@
       }
       openSavingsTargetsModal();
       renderApp();
-      showNotchAlert({ type: 'info', icon: '🗑️', title: 'Target dihapus', subtitle: 'Daftar target tabungan diperbarui' });
+      showNotchAlert({ type: 'info', icon: '🧹', title: 'Target dihapus', subtitle: 'Daftar target tabungan diperbarui' });
     }
 
     /* Batas Pengeluaran (Budget) */
@@ -4774,11 +5042,11 @@
         return;
       }
       openCategoriesModal();
-      showNotchAlert({ type: 'info', icon: '🗑️', title: 'Kategori dihapus', subtitle: 'Catatan lama tetap aman tersimpan' });
+      showNotchAlert({ type: 'info', icon: '🧹', title: 'Kategori dihapus', subtitle: 'Catatan lama tetap aman tersimpan' });
     }
 
     /* ============================================================
-       14. PROFIL, TEMA, WALLPAPER & HIDE BALANCE
+       15. PROFIL, TEMA, WALLPAPER & HIDE BALANCE
        ============================================================ */
     function openProfileModal() {
       const initials = (state.profile.nickname || 'AN').slice(0, 2).toUpperCase();
@@ -4832,11 +5100,19 @@
       const file = input && input.files && input.files[0];
       if (!file) return;
       const reader = new FileReader();
+      reader.onerror = () => {
+        showNotchAlert({ type: 'danger', icon: '📸', title: 'Foto gagal dibaca', subtitle: 'Coba pilih file gambar lain ya, Boo' });
+        if (input) input.value = '';
+      };
       reader.onload = (ev) => {
         const img = new Image();
+        img.onerror = () => {
+          showNotchAlert({ type: 'danger', icon: '📸', title: 'Format foto tidak didukung', subtitle: 'Pilih foto JPG / PNG dari galeri ya, Boo' });
+          if (input) input.value = '';
+        };
         img.onload = () => {
           const canvas = document.createElement('canvas');
-          const size = 200;
+          const size = 160;
           canvas.width = size;
           canvas.height = size;
           const ctx = canvas.getContext('2d');
@@ -4844,13 +5120,15 @@
           const sx = (img.width - side) / 2;
           const sy = (img.height - side) / 2;
           ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
           const oldPhoto = state.profile.photo;
           state.profile.photo = dataUrl;
           if (!saveState().ok) {
             state.profile.photo = oldPhoto;
+            if (input) input.value = '';
             return;
           }
+          if (input) input.value = '';
           openProfileModal();
           renderApp();
           showNotchAlert({ type: 'success', icon: '📸', title: 'Foto profil terpasang!', subtitle: 'Otomatis diperkecil agar hemat memori HP' });
@@ -4917,7 +5195,7 @@
             const active = state.settings.wallpaper === key;
             return `
               <button class="setting-row" onclick="setWallpaper('${key}')">
-                <div class="setting-icon">✨</div>
+                <div class="setting-icon">🪄</div>
                 <div class="flex-1 min-w-0">
                   <div class="setting-title">${escapeHtml(wp.name)}</div>
                   <div class="setting-sub">${escapeHtml(wp.sub)}</div>
@@ -4936,7 +5214,7 @@
       saveState();
       closeModal();
       renderApp();
-      showNotchAlert({ type: 'info', icon: '🖼️', title: `Wallpaper ${WALLPAPERS[key].name}`, subtitle: 'Latar belakang sudah diganti' });
+      showNotchAlert({ type: 'info', icon: '🪄', title: `Wallpaper ${WALLPAPERS[key].name}`, subtitle: 'Latar belakang sudah diganti' });
     }
 
     function toggleHideBalance() {
@@ -4952,7 +5230,7 @@
     }
 
     /* ============================================================
-       15. BACKUP, RESTORE, EXPORT CSV, PWA FILES & RESET
+       16. BACKUP, RESTORE, EXPORT CSV, PWA FILES & RESET
        ============================================================ */
     function downloadTextFile(filename, content, mimeType) {
       try {
@@ -4997,7 +5275,7 @@
       const json = JSON.stringify(state, null, 2);
       const ok = downloadTextFile(`backup-ainun-nisa-${getLocalDateStr()}.json`, json, 'application/json;charset=utf-8');
       if (ok) {
-        showNotchAlert({ type: 'success', icon: '💾', title: 'Backup JSON berhasil diunduh', subtitle: 'Simpan baik-baik di Files / iCloud ya, Boo' });
+        showNotchAlert({ type: 'success', icon: '📦', title: 'Backup JSON berhasil diunduh', subtitle: 'Simpan baik-baik di Files / iCloud ya, Boo' });
       } else {
         openCopyBackupModal();
       }
@@ -5064,7 +5342,14 @@
       const file = input && input.files && input.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = (ev) => applyRestoreJsonString(ev.target.result);
+      reader.onerror = () => {
+        showNotchAlert({ type: 'danger', icon: '📥', title: 'File gagal dibaca', subtitle: 'Pastikan memilih file backup JSON yang benar' });
+        if (input) input.value = '';
+      };
+      reader.onload = (ev) => {
+        applyRestoreJsonString(ev.target.result);
+        if (input) input.value = '';
+      };
       reader.readAsText(file);
     }
 
@@ -5075,7 +5360,7 @@
           <button class="btn-sm" onclick="closeModal()">Tutup</button>
         </div>
         <p class="card-sub mb-2">Tempel teks backup JSON dari Notes, lalu ketuk Pulihkan.</p>
-        <textarea id="restore-paste-ta" class="code-preview" placeholder='{"version":"AN.1.3", ...}'></textarea>
+        <textarea id="restore-paste-ta" class="code-preview" placeholder='{"version":"AN.1.4", ...}'></textarea>
         <button class="btn-block mt-3" onclick="applyRestoreJsonString(document.getElementById('restore-paste-ta').value)">Pulihkan Data</button>
       `);
     }
@@ -5092,12 +5377,11 @@
           state = backupState;
           return;
         }
-        ui.storageWarned80 = false;
         closeModal();
         renderApp();
         showNotchAlert({
           type: 'success',
-          icon: '♻️',
+          icon: '📥',
           title: 'Data berhasil dipulihkan!',
           subtitle: `${state.transactions.length} catatan sudah kembali rapi 💙`
         });
@@ -5172,14 +5456,15 @@
     }
 
     /* ============================================================
-       16. ERROR BOUNDARY VISUAL & INISIALISASI APLIKASI
+       17. ERROR BOUNDARY VISUAL & INISIALISASI APLIKASI
        ============================================================ */
     function renderFatalFallback(errMsg) {
+      hideAppSplash();
       const shell = document.getElementById('app-shell');
       if (!shell) return;
       shell.innerHTML = `
         <div class="card" style="margin-top:24px;text-align:center;">
-          <div style="font-size:32px;">💙</div>
+          <div style="font-size:32px;">🧸</div>
           <h2 class="card-title mt-2">Ups, ada kendala kecil saat memuat</h2>
           <p class="card-sub mt-2">${escapeHtml(errMsg || 'Coba muat ulang halaman ya, Boo.')}</p>
           <button class="btn-block mt-3" onclick="location.reload()">Muat Ulang</button>
@@ -5188,6 +5473,7 @@
     }
 
     function initApp() {
+      const bootStart = Date.now();
       try {
         updateIosSafeMetrics();
         const today = getLocalDateStr();
@@ -5198,10 +5484,14 @@
         ui.reportsYear = new Date().getFullYear();
 
         state = loadState();
-        pickFreshSubtitle(true);
+        pickFreshSubtitle();
         renderApp();
         startLiveClock();
         startSubtitleRotator();
+
+        const elapsed = Date.now() - bootStart;
+        const waitMs = Math.max(0, SPLASH_MIN_MS - elapsed);
+        ui.splashHideTimer = setTimeout(() => hideAppSplash(), waitMs);
 
         setTimeout(() => applyDynamicAppleTouchIcon(), 900);
 
