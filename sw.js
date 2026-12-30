@@ -1,9 +1,8 @@
 // ============================================================
-// Service Worker — Catatan Ainun Nisa ❤️
-// Menyimpan aset inti lokal agar mendukung pembukaan offline
-// Catatan: uji langsung di Safari iPhone setelah upload HTTPS
+// Service Worker — Catatan Ainun Nisa ❤️ (AN.1.1)
+// Versi cache v3: bebas bug fallback offline & aman di Safari iOS
 // ============================================================
-const CACHE_NAME = 'ainun-nisa-pwa-v2';
+const CACHE_NAME = 'ainun-nisa-an-1-1-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -11,85 +10,167 @@ const CORE_ASSETS = [
   './icon.svg'
 ];
 
-// Tahap install: simpan file inti aplikasi ke cache browser
+// Simpan semua aset inti secara segar (melewati cache HTTP lama browser)
+async function cacheCoreAssets() {
+  const cache = await caches.open(CACHE_NAME);
+  await Promise.all(
+    CORE_ASSETS.map(async (assetUrl) => {
+      const req = new Request(assetUrl, { cache: 'reload' });
+      const res = await fetch(req);
+      if (!res || res.status !== 200) {
+        throw new Error(`Gagal memuat aset inti: ${assetUrl} (${res ? res.status : 'tanpa respons'})`);
+      }
+      // Bersihkan flag redirected bila host sempat melakukan redirect
+      const cleanRes = res.redirected
+        ? new Response(await res.blob(), {
+            status: res.status,
+            statusText: res.statusText,
+            headers: res.headers
+          })
+        : res;
+      await cache.put(assetUrl, cleanRes);
+    })
+  );
+}
+
+// Helper aman agar penulisan cache tidak memunculkan error tak tertangani
+async function safeCachePut(requestOrKey, response) {
+  try {
+    const cache = await caches.open(CACHE_NAME);
+    await cache.put(requestOrKey, response);
+  } catch (err) {
+    // Abaikan jika penyimpanan cache perangkat sedang penuh atau dibatasi
+  }
+}
+
+// Fallback halaman offline berurutan (tidak berhenti di Promise kosong)
+async function getOfflinePageFallback(request) {
+  const matchReq = await caches.match(request, { ignoreSearch: true });
+  if (matchReq) return matchReq;
+
+  const matchIndex = await caches.match('./index.html');
+  if (matchIndex) return matchIndex;
+
+  const matchRoot = await caches.match('./');
+  if (matchRoot) return matchRoot;
+
+  return new Response(
+    '<!DOCTYPE html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline</title><body style="font-family:-apple-system,system-ui,sans-serif;text-align:center;padding:60px 24px;background:#DCE5EE;color:#1D2B3A;"><h2>Sedang Offline</h2><p>Hubungkan internet 1 kali untuk memuat ulang Catatan Ainun Nisa ya, Boo 💙</p></body></html>',
+    { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+  );
+}
+
+// Tahap install: pastikan seluruh aset inti tersimpan dulu baru aktifkan versi baru
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS))
+    cacheCoreAssets().then(() => self.skipWaiting())
   );
-  self.skipWaiting();
 });
 
-// Tahap activate: hapus cache lama agar versi terbaru langsung aktif
+// Tahap activate: hapus cache lama & ambil alih halaman yang sedang terbuka
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((key) => key !== CACHE_NAME)
-          .map((key) => caches.delete(key))
+    caches.keys()
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((key) => key !== CACHE_NAME)
+            .map((key) => caches.delete(key))
+        )
       )
-    )
+      .then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
-// Tahap fetch: tangani mode offline untuk navigasi, aset lokal, dan font opsional
+// Tahap fetch: tangani navigasi & aset lokal agar lancar saat online maupun offline
 self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
+  const request = event.request;
 
-  const url = new URL(event.request.url);
+  // Abaikan request selain GET & request khusus cache-only lintas origin
+  if (request.method !== 'GET') return;
+  if (request.cache === 'only-if-cached' && request.mode !== 'same-origin') return;
 
-  // Permintaan lintas origin (misal Google Fonts opsional)
-  if (url.origin !== self.location.origin) {
+  let url;
+  try {
+    url = new URL(request.url);
+  } catch (err) {
+    return;
+  }
+
+  // Hanya tangani protokol http dan https
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
+
+  // Jangan simpan sw.js ke cache agar pembaruan versi selalu cepat terdeteksi
+  if (url.origin === self.location.origin && (url.pathname.endsWith('/sw.js') || url.pathname === '/sw.js')) {
     event.respondWith(
-      caches.match(event.request).then((cached) =>
-        fetch(event.request)
-          .then((res) => {
-            if (res && (res.status === 200 || res.type === 'opaque')) {
-              const copy = res.clone();
-              caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-            }
-            return res;
-          })
-          .catch(() => cached || new Response('', { status: 504, statusText: 'Offline' }))
+      fetch(request.url, { cache: 'no-store' }).catch(
+        () => new Response('', { status: 503, statusText: 'Offline' })
       )
     );
     return;
   }
 
-  // Navigasi halaman (misal buka dari ikon Home Screen saat offline)
-  if (event.request.mode === 'navigate') {
+  // Permintaan lintas origin (jika ada): utamakan jaringan, fallback ke cache
+  if (url.origin !== self.location.origin) {
     event.respondWith(
-      fetch(event.request)
+      fetch(request)
         .then((res) => {
-          if (res && res.status === 200) {
+          if (res && (res.status === 200 || res.type === 'opaque')) {
             const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
+            event.waitUntil(safeCachePut(request, copy));
           }
           return res;
         })
         .catch(() =>
-          caches.match(event.request)
-            .then((cached) => cached || caches.match('./index.html') || caches.match('./'))
+          caches.match(request).then(
+            (cached) => cached || new Response('', { status: 504, statusText: 'Offline' })
+          )
         )
     );
     return;
   }
 
-  // Aset lokal: cache-first dengan pembaruan di latar belakang
-  event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const networkFetch = fetch(event.request)
+  // Navigasi halaman (buka dari ikon Home Screen / Safari)
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetch(request)
         .then((res) => {
-          if (res && res.status === 200) {
+          if (res && res.status === 200 && res.type === 'basic' && !res.redirected) {
+            // Segarkan kedua kunci './index.html' dan './' agar versi offline selalu ikut terbaru
+            const copyIndex = res.clone();
+            const copyRoot = res.clone();
+            event.waitUntil(
+              Promise.all([
+                safeCachePut('./index.html', copyIndex),
+                safeCachePut('./', copyRoot)
+              ])
+            );
+          }
+          return res;
+        })
+        .catch(() => getOfflinePageFallback(request))
+    );
+    return;
+  }
+
+  // Aset lokal (manifest.json, icon.svg, dll): cache-first + perbarui di latar belakang
+  event.respondWith(
+    caches.match(request, { ignoreSearch: true }).then((cached) => {
+      const networkFetch = fetch(request)
+        .then((res) => {
+          if (res && res.status === 200 && res.type === 'basic' && !res.redirected) {
             const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+            event.waitUntil(safeCachePut(request, copy));
           }
           return res;
         })
         .catch(() => cached || new Response('', { status: 504, statusText: 'Offline' }));
 
-      return cached || networkFetch;
+      if (cached) {
+        event.waitUntil(networkFetch);
+        return cached;
+      }
+      return networkFetch;
     })
   );
 });
